@@ -3,13 +3,19 @@ from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_community.vectorstores import Chroma
 from langchain_community.embeddings import OllamaEmbeddings
 
+
 def ingest_pdf(file_path):
 
-    # Load PDF
+    # =========================
+    # LOAD PDF
+    # =========================
     loader = PyPDFLoader(file_path)
+
     documents = loader.load()
 
-    # Split text
+    # =========================
+    # SPLIT TEXT
+    # =========================
     text_splitter = RecursiveCharacterTextSplitter(
         chunk_size=500,
         chunk_overlap=50
@@ -17,12 +23,22 @@ def ingest_pdf(file_path):
 
     docs = text_splitter.split_documents(documents)
 
-    # Embeddings
+    # =========================
+    # ADD SOURCE METADATA
+    # =========================
+    for doc in docs:
+        doc.metadata["source"] = file_path
+
+    # =========================
+    # EMBEDDINGS
+    # =========================
     embeddings = OllamaEmbeddings(
         model="nomic-embed-text"
     )
 
-    # Store in ChromaDB
+    # =========================
+    # STORE IN CHROMADB
+    # =========================
     vectorstore = Chroma.from_documents(
         docs,
         embeddings,
